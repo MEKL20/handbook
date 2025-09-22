@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import MarkdownRenderer from './components/MarkdownRenderer'
 
 interface Note {
   id: number
@@ -205,7 +206,7 @@ export default function Home() {
           <div className="popup-content" onClick={(e) => e.stopPropagation()}>
             <h2>{viewNote.title}</h2>
             <div className="popup-body">
-              {viewNote.content}
+              <MarkdownRenderer content={viewNote.content} />
             </div>
           </div>
         </div>
@@ -232,19 +233,71 @@ export default function Home() {
                 </div>
                 <div className="mb-3">
                   <div className="editor-toolbar mb-2">
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => document.execCommand('bold')}><b>B</b></button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => document.execCommand('italic')}><i>I</i></button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => document.execCommand('underline')}><u>U</u></button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => document.execCommand('insertUnorderedList')}>• List</button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => document.execCommand('insertOrderedList')}>1. List</button>
+                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => {
+                      const textarea = document.querySelector('.form-control[rows="10"]') as HTMLTextAreaElement
+                      const start = textarea.selectionStart
+                      const end = textarea.selectionEnd
+                      const text = textarea.value
+                      const before = text.substring(0, start)
+                      const selected = text.substring(start, end)
+                      const after = text.substring(end)
+                      const newText = before + '**' + selected + '**' + after
+                      setContent(newText)
+                      setTimeout(() => {
+                        textarea.focus()
+                        textarea.setSelectionRange(start + 2, end + 2)
+                      }, 0)
+                    }}>**Bold**</button>
+                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => {
+                      const textarea = document.querySelector('.form-control[rows="10"]') as HTMLTextAreaElement
+                      const start = textarea.selectionStart
+                      const end = textarea.selectionEnd
+                      const text = textarea.value
+                      const before = text.substring(0, start)
+                      const selected = text.substring(start, end)
+                      const after = text.substring(end)
+                      const newText = before + '*' + selected + '*' + after
+                      setContent(newText)
+                      setTimeout(() => {
+                        textarea.focus()
+                        textarea.setSelectionRange(start + 1, end + 1)
+                      }, 0)
+                    }}>*Italic*</button>
+                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => {
+                      const textarea = document.querySelector('.form-control[rows="10"]') as HTMLTextAreaElement
+                      const start = textarea.selectionStart
+                      const text = textarea.value
+                      const before = text.substring(0, start)
+                      const after = text.substring(start)
+                      const newText = before + '```\n\n```' + after
+                      setContent(newText)
+                      setTimeout(() => {
+                        textarea.focus()
+                        textarea.setSelectionRange(start + 4, start + 4)
+                      }, 0)
+                    }}>```Code```</button>
+                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => {
+                      const textarea = document.querySelector('.form-control[rows="10"]') as HTMLTextAreaElement
+                      const start = textarea.selectionStart
+                      const end = textarea.selectionEnd
+                      const text = textarea.value
+                      const before = text.substring(0, start)
+                      const selected = text.substring(start, end)
+                      const after = text.substring(end)
+                      const newText = before + '`' + selected + '`' + after
+                      setContent(newText)
+                      setTimeout(() => {
+                        textarea.focus()
+                        textarea.setSelectionRange(start + 1, end + 1)
+                      }, 0)
+                    }}>`code`</button>
                   </div>
-                  <div 
-                    className="form-control rich-editor" 
-                    contentEditable
-                    style={{minHeight: '200px', padding: '12px'}}
-                    dangerouslySetInnerHTML={{__html: content}}
-                    onInput={(e) => setContent(e.currentTarget.innerHTML)}
-                    suppressContentEditableWarning={true}
+                  <textarea 
+                    className="form-control" 
+                    rows={10}
+                    placeholder="Start writing..." 
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
                   />
                 </div>
               </div>
